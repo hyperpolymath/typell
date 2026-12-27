@@ -10,6 +10,12 @@
 #
 # Verified locally under Idris 2 0.7.0 (system) and 0.8.0 (nixpkgs):
 # 5/5 required modules PASS.
+#
+# Toolchain: ghcr.io/stefan-hoeck/idris2-pack ships Idris 2 v0.8.0.
+# Digest-pinned (same pin as hyperpolymath/ochrance's Idris2 gate);
+# bump deliberately, not via :latest drift. The previous
+# `nix shell nixpkgs#idris2` step exit-127'd on ubuntu-latest, which
+# has no nix installed (and Nix was deleted estate-wide, #49).
 name: Proof Gate
 
 on:
@@ -25,9 +31,11 @@ jobs:
     name: idris2 --check (ABI proof modules)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    container:
+      image: ghcr.io/stefan-hoeck/idris2-pack@sha256:7116e4fc2c68ff6345139a55d908e9dd1c7acabaf197c32e709deae3448dd7d7 # :latest @ 2026-07-01, Idris 2 v0.8.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
 
       - name: Run proof gate
-        run: nix shell nixpkgs#idris2 -c ./scripts/check-idris2-proofs.sh
+        run: ./scripts/check-idris2-proofs.sh
