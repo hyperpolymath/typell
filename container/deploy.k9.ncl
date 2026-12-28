@@ -1,3 +1,4 @@
+K9!
 # SPDX-License-Identifier: MPL-2.0
 # deploy.k9.ncl — Typell deployment component (Hunt level)
 #
@@ -12,14 +13,25 @@
 #   k9-svc validate container/deploy.k9.ncl
 #   k9-svc deploy container/deploy.k9.ncl --env production
 
-# The component's pedigree (self-description across five layers)
-let component_pedigree = {
+# The pedigree is inlined at the top level so the canonical
+# validate-k9.sh checker can see
+#   pedigree = { ... metadata = { name = ..., version = ... } ... }
+# directly. Previously the metadata lived in a `let component_pedigree`
+# binding referenced as `pedigree = component_pedigree`, which the
+# checker cannot see, and the K9! magic line was missing; both made
+# Validate K9 contracts fail. Template placeholders are instantiated
+# for typell (version 0.1.0 from the Cargo workspace; port 8080 is
+# the container/compose.example.toml default).
+{
+  pedigree = {
+    schema_version = "1.0.0",
+    component_type = "deployment",
   # ─────────────────────────────────────────────────────────────
   # L1: The Snout — Identity
   # ─────────────────────────────────────────────────────────────
   metadata = {
-    name = "{{SERVICE_NAME}}-deploy",
-    version = "{{VERSION}}",
+    name = "typell-deploy",
+    version = "0.1.0",
     breed = "application/vnd.k9+nickel",
     magic_number = "K9!",
     description = "Typell deployment component (Hunt level)",
@@ -39,7 +51,9 @@ let component_pedigree = {
   # L3: The Leash — Security
   # ─────────────────────────────────────────────────────────────
   security = {
-    trust_level = 'Hunt,
+    leash = 'Hunt,
+    trust_level = "full-system-access",
+    signature_required = true,
     allow_network = true,
     allow_filesystem_write = true,
     allow_subprocess = true,
@@ -65,10 +79,10 @@ let component_pedigree = {
     deploy = "just container-up",
     migrate = "just container-build && just container-up",
   },
-} in
+  },
 
-# Deployment configuration
-let deployment = {
+  # Deployment configuration
+  deployment = {
   # Target environments (dev / staging / production)
   environments = {
     dev = {
@@ -93,8 +107,8 @@ let deployment = {
 
   # Container configuration
   container = {
-    image = "{{REGISTRY}}/{{SERVICE_NAME}}",
-    port = {{PORT}},
+    image = "ghcr.io/hyperpolymath/typell",
+    port = 8080,
     health_check = "/health",
     readiness_check = "/ready",
   },
@@ -105,15 +119,15 @@ let deployment = {
     max_surge = 1,
     max_unavailable = 0,
   },
-} in
+  },
 
-# Deployment scripts (executed at Hunt level)
-let scripts = {
+  # Deployment scripts (executed at Hunt level)
+  scripts = {
   # Pre-deployment validation
   pre_deploy = m%"
 #!/bin/sh
 set -eu
-echo "K9: Pre-deployment validation for {{SERVICE_NAME}}..."
+echo "K9: Pre-deployment validation for typell..."
 cd container && selur-compose verify || podman compose --file compose.toml config
 echo "K9: Validation passed."
 "%,
@@ -123,7 +137,7 @@ echo "K9: Validation passed."
 #!/bin/sh
 set -eu
 ENV="${1:-dev}"
-echo "K9: Deploying {{SERVICE_NAME}} to $ENV environment..."
+echo "K9: Deploying typell to $ENV environment..."
 cd container
 ./ct-build.sh
 selur-compose up --detach || podman compose --file compose.toml up --detach
@@ -134,18 +148,12 @@ echo "K9: Deployment to $ENV complete."
   rollback = m%"
 #!/bin/sh
 set -eu
-echo "K9: Rolling back {{SERVICE_NAME}} deployment..."
+echo "K9: Rolling back typell deployment..."
 cd container
 selur-compose down || podman compose --file compose.toml down
 echo "K9: Rollback complete."
 "%,
-} in
-
-# Export the component
-{
-  pedigree = component_pedigree,
-  deployment = deployment,
-  scripts = scripts,
+  },
 
   # Security check: this component requires Hunt level
   required_level = 'Hunt,
@@ -164,3 +172,4 @@ Before running, ensure you have:
 Run with: k9-svc authorize container/deploy.k9.ncl && k9-svc deploy container/deploy.k9.ncl
 "%,
 }
+
