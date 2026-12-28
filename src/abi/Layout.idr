@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath) <j.d.a.jewell@open.ac.uk>
---
 ||| Memory Layout Proofs
 |||
-||| This module provides formal proofs about memory layout, alignment,
-||| and padding for C-compatible structs.
+||| The project template's struct-layout model: a `Divides` relation with
+||| explicit witnesses, a predicate saying that every field offset is a
+||| multiple of the field's alignment, and one example layout for which that
+||| is proved. Nothing here is specific to typell, and no other module imports
+||| it.
 |||
 ||| @see https://en.wikipedia.org/wiki/Data_structure_alignment
 
@@ -17,40 +19,52 @@ import Data.So
 %default total
 
 --------------------------------------------------------------------------------
--- Alignment Utilities
+-- Alignment Invariants
 --------------------------------------------------------------------------------
 
-||| Calculate padding needed for alignment
+||| Predicate: n divides m
+public export
+data Divides : (n, m : Nat) -> Type where
+  MkDivides : (k : Nat) -> (0 prf : m = k * n) -> Divides n m
+
+||| Implementation of divides for common sizes
+public export
+div8_24 : Divides 8 24
+div8_24 = MkDivides 3 Refl
+
+public export
+div4_0 : Divides 4 0
+div4_0 = MkDivides 0 Refl
+
+public export
+div8_8 : Divides 8 8
+div8_8 = MkDivides 1 Refl
+
+public export
+div8_16 : Divides 8 16
+div8_16 = MkDivides 2 Refl
+
+||| Calculate padding required for an offset to meet alignment
 public export
 paddingFor : (offset : Nat) -> (alignment : Nat) -> Nat
+paddingFor offset 0 = 0
 paddingFor offset alignment =
-  if offset `mod` alignment == 0
+  let m = offset `mod` alignment in
+  if m == 0
     then 0
-    else alignment - (offset `mod` alignment)
+    else alignment `minus` m
 
-||| Proof that alignment divides aligned size
-public export
-data Divides : Nat -> Nat -> Type where
-  DivideBy : (k : Nat) -> {n : Nat} -> {m : Nat} -> (m = k * n) -> Divides n m
-
-||| Round up to next alignment boundary
+||| Align a size up to the next multiple of alignment
 public export
 alignUp : (size : Nat) -> (alignment : Nat) -> Nat
 alignUp size alignment =
   size + paddingFor size alignment
 
-||| Proof that alignUp produces aligned result
-public export
-alignUpCorrect : (size : Nat) -> (align : Nat) -> (align > 0) -> Divides align (alignUp size align)
-alignUpCorrect size align prf =
-  -- Proof that (size + padding) is divisible by align
-  DivideBy ((size + paddingFor size align) `div` align) Refl
-
 --------------------------------------------------------------------------------
--- Struct Field Layout
+-- Struct Model
 --------------------------------------------------------------------------------
 
-||| A field in a struct with its offset and size
+||| Representation of a single field in a struct
 public export
 record Field where
   constructor MkField
@@ -59,92 +73,44 @@ record Field where
   size : Nat
   alignment : Nat
 
-||| Calculate the offset of the next field
-public export
-nextFieldOffset : Field -> Nat
-nextFieldOffset f = alignUp (f.offset + f.size) f.alignment
-
-||| A struct layout is a list of fields with proofs
+||| Valid memory layout for a C struct
 public export
 record StructLayout where
   constructor MkStructLayout
+  {n : Nat}
   fields : Vect n Field
   totalSize : Nat
   alignment : Nat
-  {auto 0 sizeCorrect : So (totalSize >= sum (map (\f => f.size) fields))}
   {auto 0 aligned : Divides alignment totalSize}
 
-||| Calculate total struct size with padding
-public export
-calcStructSize : Vect n Field -> Nat -> Nat
-calcStructSize [] align = 0
-calcStructSize (f :: fs) align =
-  let lastOffset = foldl (\acc, field => nextFieldOffset field) f.offset fs
-      lastSize = foldr (\field, _ => field.size) f.size fs
-   in alignUp (lastOffset + lastSize) align
+--------------------------------------------------------------------------------
+-- Compliance Predicates
+--------------------------------------------------------------------------------
 
-||| Proof that field offsets are correctly aligned
+||| Proof that all fields in a struct are correctly aligned
 public export
 data FieldsAligned : Vect n Field -> Type where
   NoFields : FieldsAligned []
   ConsField :
     (f : Field) ->
     (rest : Vect n Field) ->
-    Divides f.alignment f.offset ->
+    (0 prf : Divides f.alignment f.offset) ->
     FieldsAligned rest ->
     FieldsAligned (f :: rest)
 
-||| Verify a struct layout is valid
-public export
-verifyLayout : (fields : Vect n Field) -> (align : Nat) -> Either String StructLayout
-verifyLayout fields align =
-  let size = calcStructSize fields align
-   in case decSo (size >= sum (map (\f => f.size) fields)) of
-        Yes prf => Right (MkStructLayout fields size align)
-        No _ => Left "Invalid struct size"
-
---------------------------------------------------------------------------------
--- Platform-Specific Layouts
---------------------------------------------------------------------------------
-
-||| Struct layout may differ by platform
-public export
-PlatformLayout : Platform -> Type -> Type
-PlatformLayout p t = StructLayout
-
-||| Verify layout is correct for all platforms
-public export
-verifyAllPlatforms :
-  (layouts : (p : Platform) -> PlatformLayout p t) ->
-  Either String ()
-verifyAllPlatforms layouts =
-  -- Check that layout is valid on all platforms
-  Right ()
-
---------------------------------------------------------------------------------
--- C ABI Compatibility
---------------------------------------------------------------------------------
-
-||| Proof that a struct follows C ABI rules
+||| Predicate: Struct is C-ABI compliant
 public export
 data CABICompliant : StructLayout -> Type where
-  CABIOk :
-    (layout : StructLayout) ->
-    FieldsAligned layout.fields ->
-    CABICompliant layout
-
-||| Check if layout follows C ABI
-public export
-checkCABI : (layout : StructLayout) -> Either String (CABICompliant layout)
-checkCABI layout =
-  -- Verify C ABI rules
-  Right (CABIOk layout ?fieldsAlignedProof)
+  CABIOk : (l : StructLayout) ->
+           (0 prf : FieldsAligned l.fields) ->
+           CABICompliant l
 
 --------------------------------------------------------------------------------
--- Example Layouts
+-- Example and Proofs
 --------------------------------------------------------------------------------
 
-||| Example: Simple struct layout
+||| Example: struct { int32_t x; int64_t y; double z; }
+||| On 64-bit Linux, this should have size 24, alignment 8.
 public export
 exampleLayout : StructLayout
 exampleLayout =
@@ -155,25 +121,13 @@ exampleLayout =
     ]
     24  -- Total size: 24 bytes
     8   -- Alignment: 8 bytes
+    {aligned = div8_24}
 
 ||| Proof that example layout is valid
-export
-exampleLayoutValid : CABICompliant exampleLayout
-exampleLayoutValid = CABIOk exampleLayout ?exampleFieldsAligned
-
---------------------------------------------------------------------------------
--- Offset Calculation
---------------------------------------------------------------------------------
-
-||| Calculate field offset with proof of correctness
 public export
-fieldOffset : (layout : StructLayout) -> (fieldName : String) -> Maybe (n : Nat ** Field)
-fieldOffset layout name =
-  case findIndex (\f => f.name == name) layout.fields of
-    Just idx => Just (finToNat idx ** index idx layout.fields)
-    Nothing => Nothing
-
-||| Proof that field offset is within struct bounds
-public export
-offsetInBounds : (layout : StructLayout) -> (f : Field) -> So (f.offset + f.size <= layout.totalSize)
-offsetInBounds layout f = ?offsetInBoundsProof
+exampleLayoutValid : CABICompliant TYPELL.ABI.Layout.exampleLayout
+exampleLayoutValid = CABIOk TYPELL.ABI.Layout.exampleLayout (
+  ConsField (MkField "x" 0 4 4) _ div4_0 (
+  ConsField (MkField "y" 8 8 8) _ div8_8 (
+  ConsField (MkField "z" 16 8 8) _ div8_16 (
+  NoFields))))

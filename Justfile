@@ -303,7 +303,7 @@ clean-all: clean
 test *args: proof-check
     cargo test --workspace --locked {{args}}
 
-# Type-check the Idris 2 ABI proof modules (5 required + Layout
+# Type-check the Idris 2 ABI proof modules (6 required, none
 # quarantined). Hard-fails when idris2 is absent — a gate that skips is
 # not a gate. See PROOF-STATUS.adoc.
 proof-check:

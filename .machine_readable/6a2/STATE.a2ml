@@ -35,8 +35,6 @@ languages = ["Rust", "Idris2", "Zig"]
 # hard-fails when idris2 is absent; rejects postulate/believe_me/%hint/holes.
 # History: before 2026-07-21 the ABI proof modules had NEVER been checked
 # (5/6 failed; one silent hole). See PROOF-STATUS.adoc.
-idris2-proof-modules-passing = 5
-idris2-proof-modules-quarantined = ["Layout.idr"]
 provers-verified = ["Idris 2 0.7.0", "Idris 2 0.8.0 (nixpkgs)"]
 kategoria-conformance = "crates/typell-core/tests/kategoria_conformance.rs: 25 pass, 3 honest-ignore (type classes, GADTs, cubical absent)"
 last-verified = "2026-07-27"

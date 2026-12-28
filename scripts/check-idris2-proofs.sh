@@ -12,11 +12,10 @@
 # `module TYPELL.ABI.*` names (built in a temp dir; the repo keeps them
 # at src/abi/).
 #
-# QUARANTINE: Layout.idr is template scaffolding with three named holes,
-# Refl-unprovable divisibility claims, and verifiers that verify nothing;
-# no module imports it. It is EXCLUDED from the pass-required set and
-# reported loudly below. If it ever starts passing, this script says so —
-# then move it into MODULES.
+# QUARANTINE: none at present. A module named in QUARANTINED is EXCLUDED
+# from the pass-required set and reported loudly below. If it ever starts
+# passing, this script says so — then move it into MODULES. (Layout.idr
+# was quarantined until the template's current module replaced it.)
 
 set -u
 
@@ -28,8 +27,8 @@ fi
 
 echo "prover: $(idris2 --version)"
 
-MODULES="Types Foreign Soundness InferenceSoundness LevelMonotonicity"
-QUARANTINED="Layout"
+MODULES="Types Layout Foreign Soundness InferenceSoundness LevelMonotonicity"
+QUARANTINED=""
 
 WORK="${TMPDIR:-/tmp}/typell-proof-check.$$"
 mkdir -p "$WORK/TYPELL/ABI"
