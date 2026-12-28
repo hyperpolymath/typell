@@ -8,7 +8,7 @@ Format and discipline imported from kategoria's PROOF-STATUS.adoc: this
 file records what `idris2 --check` actually says, not what comments
 claim.*
 
-== Verified modules (5 / 5 required PASS)
+== Verified modules (6 / 6 required PASS)
 
 [cols="2,1,4",options="header"]
 |===
@@ -33,6 +33,12 @@ claim.*
   non-null handles; computable C-type sizes over a closed universe with
   definitional layout lemmas.
 
+| Layout.idr | PASS
+| The project template's struct-layout model, not typell-specific: a
+  `Divides` relation with explicit witnesses, field alignment of a
+  layout, and one example layout proved aligned. Measured 2026-12-26
+  under Idris 2 0.8.0 only. No module imports it.
+
 | Foreign.idr | PASS
 | FFI surface declarations matching ffi/zig.
 |===
@@ -42,17 +48,20 @@ CI by `.github/workflows/proof-gate.yml`). The gate HARD-FAILS when
 idris2 is absent and rejects `postulate` / `believe_me` / `assert_total`
 / `%hint` / holes (`?name`) outside comments in the required modules.
 
-== Quarantined (1)
+== Quarantined (0)
 
-`Layout.idr` — RSR-template scaffolding, excluded from the pass-required
-set and reported by the gate on every run. Why: three named holes
-(`?fieldsAlignedProof`, `?exampleFieldsAligned`, `?offsetInBoundsProof`),
-a divisibility "proof" attempted via `Refl` on abstract arithmetic
-(unprovable as stated), `verifyAllPlatforms` returning `Right ()` while
-checking nothing, and `Nat` subtraction/`Divides` machinery that does not
-compile. No module imports it. Disposition (owner): rewrite honestly
-against real mod/div lemmas, or delete.
-
+None. `Layout.idr` was quarantined until 2026-12-26 as RSR-template
+scaffolding: three named holes (`?fieldsAlignedProof`,
+`?exampleFieldsAligned`, `?offsetInBoundsProof`), a divisibility "proof"
+attempted via `Refl` on abstract arithmetic, `verifyAllPlatforms`
+returning `Right ()` while checking nothing, and machinery that did not
+compile. The template's current module replaced it. Of the three holes,
+the alignment of the example layout is now proved from explicit
+`Divides` witnesses; `checkCABI` and `offsetInBounds`, which carried the
+other two, are removed, not proved, and so is `verifyAllPlatforms`. The
+owner's disposition was "rewrite honestly against real mod/div lemmas,
+or delete": this is a rewrite with explicit witnesses in place of mod/div
+lemmas, and deleting the module remains open, since nothing imports it.
 == History — read this before trusting old claims
 
 Until 2026-07-21 these modules had NEVER been run through idris2:
