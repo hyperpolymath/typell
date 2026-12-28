@@ -7,10 +7,10 @@
 ||| All functions are declared here with type signatures and safety proofs.
 ||| Implementations live in ffi/zig/
 
-module Typell.ABI.Foreign
+module TYPELL.ABI.Foreign
 
-import Typell.ABI.Types
-import Typell.ABI.Layout
+import TYPELL.ABI.Types
+import TYPELL.ABI.Layout
 
 %default total
 
@@ -184,13 +184,13 @@ Callback = Bits64 -> Bits32 -> Bits32
 ||| Register a callback
 export
 %foreign "C:typell_register_callback, libtypell"
-prim__registerCallback : Bits64 -> AnyPtr -> PrimIO Bits32
+prim__registerCallback : Bits64 -> Callback -> PrimIO Bits32
 
 ||| Safe callback registration
 export
 registerCallback : Handle -> Callback -> IO (Either Result ())
 registerCallback h cb = do
-  result <- primIO (prim__registerCallback (handlePtr h) (cast cb))
+  result <- primIO (prim__registerCallback (handlePtr h) cb)
   pure $ case resultFromInt result of
     Just Ok => Right ()
     Just err => Left err
