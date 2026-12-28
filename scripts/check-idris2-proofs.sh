@@ -35,22 +35,44 @@ mkdir -p "$WORK/TYPELL/ABI"
 cp src/abi/*.idr "$WORK/TYPELL/ABI/"
 trap 'rm -rf "$WORK"' EXIT
 
+# The exit code of `idris2 --check` is not enough: it is 0 on an import
+# that does not exist (while printing `Error: ...`) and on a signature
+# with no definition. A module passes only if the exit code is 0, no line
+# starts with `Error`, and the REPL's `:m` answers "No holes". --total
+# rejects a proof that calls itself (`bad = bad`) in a module without
+# `%default total`; the scan below refuses `partial` and `covering`,
+# which override it.
+# Prints what idris2 said when the module does not pass.
+check_module() (
+    cd "$WORK" || exit 1
+    if ! out=$(idris2 --total --check "TYPELL/ABI/$1.idr" 2>&1) ||
+        printf '%s\n' "$out" | grep -q '^Error'; then
+        printf '%s\n' "$out" | grep -A 11 '^Error' || printf '%s\n' "$out"
+        exit 1
+    fi
+    holes=$(printf ':m\n:q\n' | idris2 --total --no-banner "TYPELL/ABI/$1.idr" 2>&1)
+    if ! printf '%s\n' "$holes" | grep -q 'No holes'; then
+        printf '%s\n' "$holes"
+        exit 1
+    fi
+)
+
 pass=0
 fail=0
 
 for m in $MODULES; do
-    if (cd "$WORK" && idris2 --check "TYPELL/ABI/$m.idr" >/dev/null 2>&1); then
+    if out=$(check_module "$m"); then
         pass=$((pass+1))
         printf 'PASS %s\n' "$m"
     else
         fail=$((fail+1))
         printf 'FAIL %s\n' "$m"
-        (cd "$WORK" && idris2 --check "TYPELL/ABI/$m.idr" 2>&1 | head -12)
+        printf '%s\n' "$out" | head -24
     fi
 done
 
 for m in $QUARANTINED; do
-    if (cd "$WORK" && idris2 --check "TYPELL/ABI/$m.idr" >/dev/null 2>&1); then
+    if check_module "$m" >/dev/null; then
         printf 'QUARANTINED %s: NOW PASSES — promote it into MODULES.\n' "$m"
     else
         printf 'QUARANTINED %s: still fails (expected; see PROOF-STATUS.adoc).\n' "$m"
@@ -64,7 +86,7 @@ smuggled=$(
         f="src/abi/$m.idr"
         [ -f "$f" ] || continue
         sed -e 's/--.*$//' -e '/^[[:space:]]*|||/d' "$f" \
-            | grep -nE '(^|[^A-Za-z_])(postulate|believe_me|assert_total)([^A-Za-z_]|$)|%hint|\?[a-zA-Z_][a-zA-Z0-9_]*' \
+            | grep -nE '(^|[^A-Za-z_])(postulate|believe_me|assert_total|partial|covering)([^A-Za-z_]|$)|%hint|\?[a-zA-Z_][a-zA-Z0-9_]*' \
             | sed "s|^|$f:|"
     done
 )

@@ -40,13 +40,17 @@ claim.*
   under Idris 2 0.8.0 only. No module imports it.
 
 | Foreign.idr | PASS
-| FFI surface declarations matching ffi/zig.
+| FFI surface declarations matching ffi/zig; no proofs. Measured
+  2026-12-28 under Idris 2 0.8.0 only. Earlier PASS entries for this
+  module were wrong: see History.
 |===
 
 Gate: `just proof-check` → `scripts/check-idris2-proofs.sh` (also run in
 CI by `.github/workflows/proof-gate.yml`). The gate HARD-FAILS when
 idris2 is absent and rejects `postulate` / `believe_me` / `assert_total`
-/ `%hint` / holes (`?name`) outside comments in the required modules.
+/ `partial` / `covering` / `%hint` / holes (`?name`) outside comments in the required modules.
+A module passes only if `idris2 --total --check` exits 0, prints no `Error`
+line, and the REPL's `:m` answers "No holes".
 
 == Quarantined (0)
 
@@ -84,6 +88,14 @@ Until 2026-07-21 these modules had NEVER been run through idris2:
   substitution's range and was non-terminating on cyclic substitutions;
   it is now single-pass, modelling idempotent (MGU-form) substitutions,
   with the invariant documented.
+
+Until 2026-12-28 the gate read only the exit code of `idris2 --check`,
+which is 0 when an import does not exist and when a signature has no
+definition. `Foreign.idr` imported `Typell.ABI.Types` while the module is
+`TYPELL.ABI.Types`, so it was reported as PASS but had never compiled.
+Behind the import error was a second one: `registerCallback` cast an
+Idris function to `AnyPtr`, for which no `Cast` exists. It now passes the
+callback as a function type.
 
 == Reproduce
 
