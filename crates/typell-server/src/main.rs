@@ -35,6 +35,25 @@ use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() {
+    // `--help` / `--version` must print and exit, not bind and serve:
+    // a help flag that starts a server hangs scripts and first-time
+    // users until they kill it.
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "-h" || a == "--help") {
+        println!("typell-server {} — TypeLL JSON-RPC server", env!("CARGO_PKG_VERSION"));
+        println!();
+        println!("Usage: typell-server [--help] [--version]");
+        println!();
+        println!("With no arguments, serves on 127.0.0.1:7800 (override with TYPELL_PORT).");
+        println!("Endpoints: GET /api/v1/health, POST /api/v1/check, /api/v1/infer,");
+        println!("  /api/v1/refine, /api/v1/compute, GET /api/v1/signatures, /api/v1/universes.");
+        return;
+    }
+    if args.iter().any(|a| a == "-V" || a == "--version") {
+        println!("typell-server {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+
     // Initialise tracing
     tracing_subscriber::fmt()
         .with_env_filter(
