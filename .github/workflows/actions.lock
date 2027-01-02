@@ -45,79 +45,79 @@ workflows:
     '.github/workflows/secret-scanner.yml': []
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
-        ref: 'v6.1.0'
+        ref: '55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         owner_id: 44036562
         repo_id: 215566462
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
-        ref: 'v7.0.1'
+        ref: '3d3c42e5aac5ba805825da76410c181273ba90b1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
     'actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d':
-        ref: 'v6.0.0'
+        ref: '45bfe0192ca1faeb007ade9deae92b16b8254a0d'
         commit: 'sha1-45bfe0192ca1faeb007ade9deae92b16b8254a0d'
         owner_id: 44036562
         repo_id: 513659658
     'actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346':
-        ref: 'v5.0.1'
+        ref: '368f82528645a54fb793d4d04e342629a3f51346'
         commit: 'sha1-368f82528645a54fb793d4d04e342629a3f51346'
         owner_id: 44036562
         repo_id: 438112499
     'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a':
-        ref: 'v7.0.1'
+        ref: '043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
     'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
-        ref: 'v7.0.2'
+        ref: 'cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
     'actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf':
-        ref: 'v5.0.1'
+        ref: '184611a949513b20f61dfa428290541c8711cfdf'
         commit: 'sha1-184611a949513b20f61dfa428290541c8711cfdf'
         owner_id: 44036562
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
     'dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98':
-        ref: 'v3.1.0'
+        ref: '25dd0e34f4fe68f24cc83900b1fe3fe149efef98'
         commit: 'sha1-25dd0e34f4fe68f24cc83900b1fe3fe149efef98'
         owner_id: 27347476
         repo_id: 371068214
     'dtolnay/rust-toolchain@4be9e76fd7c4901c61fb841f559994984270fce7':
-        ref: 'stable'
+        ref: '4be9e76fd7c4901c61fb841f559994984270fce7'
         commit: 'sha1-4be9e76fd7c4901c61fb841f559994984270fce7'
         owner_id: 1940490
         repo_id: 260749683
     'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c':
-        ref: 'v4.39.7'
+        ref: '536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426':
-        ref: 'v2.13.1'
+        ref: '9f3ac506801e8cf9661c4418b85eac599d33e426'
         commit: 'sha1-9f3ac506801e8cf9661c4418b85eac599d33e426'
         owner_id: 75048950
         repo_id: 623796603
     'hyperpolymath/smtp-notify-action@e384daf6167a7a7567642d6a62060106244d2413':
-        ref: 'v0.5.1'
+        ref: 'e384daf6167a7a7567642d6a62060106244d2413'
         commit: 'sha1-e384daf6167a7a7567642d6a62060106244d2413'
         owner_id: 6759885
         repo_id: 1352485172
     'peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697':
-        ref: 'v4.0.1'
+        ref: '28959ce8df70de7be546dd1250a005dd32156697'
         commit: 'sha1-28959ce8df70de7be546dd1250a005dd32156697'
         owner_id: 18365890
         repo_id: 220359305
     'softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3':
-        ref: 'v3.1.0'
+        ref: 'b8fc24e13ab96efed5a0dd7ec0e96411a26065e3'
         commit: 'sha1-b8fc24e13ab96efed5a0dd7ec0e96411a26065e3'
         owner_id: 2242
         repo_id: 204253808
     'Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0':
-        ref: 'v2.9.3'
+        ref: 'd1527c8f67ef9af357290475d4af4b0fab8f12e0'
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
