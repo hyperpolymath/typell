@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
-// Template: QUICKSTART-DEV.adoc — clone → build → test → PR
-// Replace typell, {{BUILD_CMD}}, {{TEST_CMD}}, {{LANG_STACK}} with actuals
 = typell — Quick Start for Developers
 :toc:
 :toclevels: 2
 
 == Tech Stack
 
-{{LANG_STACK}}
+Rust workspace (edition 2024) with an Idris 2 ABI layer in `src/abi/`
+and a Zig FFI in `ffi/zig/`. Prerequisites: just, Rust 1.85+ via
+rustup, and Idris 2 for `just test` / `just proof-check`. There is no
+`just setup-dev` recipe, and the Guix/Nix options below have no
+`guix.scm`/`flake.nix` in this repository to load; use the manual
+route.
 
 == Set Up Development Environment
 
@@ -31,21 +34,21 @@ nix develop
 ----
 git clone https://github.com/hyperpolymath/typell.git
 cd typell
-just setup-dev
+just check   # cargo check --workspace --locked
 ----
 
 == Build
 
 [source,bash]
 ----
-{{BUILD_CMD}}
+just build   # cargo build --workspace --locked
 ----
 
 == Test
 
 [source,bash]
 ----
-{{TEST_CMD}}
+just test    # Idris 2 proof gate (needs idris2) + cargo test --workspace --locked
 ----
 
 == Project Structure

@@ -89,8 +89,8 @@ Fallback: `$HOME/.config/{{PACKAGE_NAME}}/config.toml`
 [source,bash]
 ----
 just doctor            # Full diagnostic
-just run --version   # Version check
-just run --selftest  # Built-in self-test
+just run -- --version  # Version check (prints and exits)
+just run -- --help     # Usage (prints and exits; no --selftest exists)
 ----
 
 == Updating

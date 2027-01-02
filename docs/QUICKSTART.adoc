@@ -6,7 +6,10 @@ Get up and running in 60 seconds.
 
 * https://git-scm.com/[Git] 2.40+
 * https://github.com/casey/just[just] (command runner)
-* Your language toolchain (see `+Justfile+` for details)
+* Rust (edition 2024, so 1.85 or newer) via https://rustup.rs[rustup] —
+  builds and runs the workspace, including `just run` (the server)
+* Idris 2 — needed by `just test` and `just proof-check`, which
+  type-check the ABI proof modules and hard-fail without it
 
 === From Template (New Project)
 
@@ -24,7 +27,7 @@ just init       # interactive placeholder replacement
 ----
 git clone https://github.com/hyperpolymath/typell.git
 cd typell
-just deps
+just check   # cargo check --workspace --locked
 ----
 
 === Build and Test

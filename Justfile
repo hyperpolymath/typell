@@ -363,15 +363,21 @@ lint:
 # RUN & EXECUTE
 # ═══════════════════════════════════════════════════════════════════════════════
 
-# Run the application
-run *args: build
-    # TODO: Replace with your run command
-    echo "Run not configured yet"
+# Run the TypeLL server (listens on 127.0.0.1:7800, or $TYPELL_PORT).
+# Pass --help or --version to print and exit instead of serving:
+#   just run -- --help
+run *args:
+    cargo run -p typell-server --locked -- {{args}}
 
-# Run with verbose output
-run-verbose *args: build
-    # TODO: Replace with verbose run command
-    echo "Run not configured yet"
+# Run the TypeLL server with debug logging
+run-verbose *args:
+    RUST_LOG=debug cargo run -p typell-server --locked -- {{args}}
+
+# Type-check the Rust workspace (documented in CONTRIBUTING.adoc and
+# docs/QUICKSTART.adoc). The Idris 2 proof gate is `just proof-check`,
+# which `just test` also runs and which needs idris2 installed.
+check *args:
+    cargo check --workspace --locked {{args}}
 
 # Install to user path
 install: build-release
